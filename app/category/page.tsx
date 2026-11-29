@@ -34,7 +34,7 @@ export default async function CategoriesPage() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {populatedCategories.map((category) => (
             <li key={category.slug}>
-              <CategoryCard category={category} promptCount={getPublicCategoryCount(content, category.slug)} />
+              <CategoryCard category={category} promptCount={getPublicCategoryCount(content, category.slug)} headingLevel={2} />
             </li>
           ))}
         </ul>

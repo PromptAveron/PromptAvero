@@ -290,7 +290,7 @@ export async function saveSettingsAction(formData: FormData) {
     'site_name', 'tagline', 'site_url', 'contact_email', 'social_x', 'social_instagram',
     'social_youtube', 'social_pinterest', 'social_facebook', 'default_seo_title',
     'default_meta_description', 'default_og_image', 'indexing_enabled', 'sitemap_enabled',
-    'max_images', 'google_analytics_id', 'google_search_console_verification',
+    'max_images', 'google_search_console_verification',
     'bing_verification_code',
     'product_discount_percentage', 'product_gumroad_url', 'product_sample_pdf_url',
     'product_popup_delay_seconds',
@@ -305,10 +305,6 @@ export async function saveSettingsAction(formData: FormData) {
     settings.sitemap_enabled = formData.get('sitemap_enabled') === 'on'
   }
   if (key === 'site') {
-    const analyticsId = settings.google_analytics_id
-    if (typeof analyticsId === 'string' && analyticsId && !/^G-[A-Z0-9]+$/i.test(analyticsId)) {
-      throw new Error('Google Analytics ID should look like G-XXXXXXXXXX.')
-    }
     for (const verificationField of ['google_search_console_verification', 'bing_verification_code']) {
       const verification = settings[verificationField]
       if (typeof verification === 'string' && verification && !/^[a-zA-Z0-9_-]{1,200}$/.test(verification)) {

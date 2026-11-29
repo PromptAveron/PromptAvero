@@ -38,9 +38,8 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         </section>
         <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
           <h2 className="text-sm font-semibold">Analytics and verification</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Analytics loads automatically on public pages. Verification values are added to the public page metadata.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Google Tag Manager is enabled site-wide with container GTM-NLPC6CKW. Configure Google Analytics tags in that container. Verification values are added to the public page metadata.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <label className="text-xs font-medium">Google Analytics measurement ID<input name="google_analytics_id" placeholder="G-XXXXXXXXXX" defaultValue={String(settings.google_analytics_id ?? '')} className={inputClass} /><span className="mt-1 block text-[10px] font-normal text-muted-foreground">Loaded automatically on public pages.</span></label>
             <label className="text-xs font-medium">Google Search Console verification code<input name="google_search_console_verification" defaultValue={String(settings.google_search_console_verification ?? '')} className={inputClass} /><span className="mt-1 block text-[10px] font-normal text-muted-foreground">Enter the content value of the google-site-verification meta tag.</span></label>
             <label className="text-xs font-medium sm:col-span-2">Bing Webmaster verification code<input name="bing_verification_code" defaultValue={String(settings.bing_verification_code ?? '')} className={inputClass} /><span className="mt-1 block text-[10px] font-normal text-muted-foreground">Enter the content value of the msvalidate.01 meta tag.</span></label>
           </div>

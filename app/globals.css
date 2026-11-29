@@ -57,8 +57,8 @@
   --accent-foreground: #3d2fb0;
   --brand-soft: #f0edff;
   --brand-text: #5746d8;
-  --destructive: #dc4545;
-  --success: #168568;
+  --destructive: #c62828;
+  --success: #13795b;
   --border: #e8eaf0;
   --input: #e8eaf0;
   --ring: #6c5ce7;
@@ -144,8 +144,8 @@
     --primary: #6c5ce7;
     --primary-hover: #5746d8;
     --primary-foreground: #ffffff;
-    --destructive: #dc4545;
-    --success: #168568;
+    --destructive: #c62828;
+    --success: #13795b;
     --ring: #6c5ce7;
   }
   .hero-gradient {

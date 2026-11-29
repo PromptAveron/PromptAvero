@@ -17,7 +17,7 @@ export function CtaBand({
           className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl"
         />
         <h2 className="mx-auto max-w-2xl text-3xl font-semibold sm:text-4xl">{title}</h2>
-        <p className="mx-auto mt-4 max-w-xl text-base text-white/85">{description}</p>
+        <p className="mx-auto mt-4 max-w-xl text-base text-white">{description}</p>
         <Link href="/prompts/" className={btn({ variant: 'light', size: 'lg', className: 'mt-8' })}>
           Explore Prompts
           <ArrowRight aria-hidden="true" />

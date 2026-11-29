@@ -9,7 +9,6 @@ export interface PublicSiteSettings {
   tagline?: string
   logo_url?: string
   favicon_url?: string
-  google_analytics_id?: string
   google_search_console_verification?: string
   bing_verification_code?: string
   product_promotion?: ProductPromotionSettings
@@ -29,7 +28,6 @@ const getCachedPublicSiteSettings = unstable_cache(
       'tagline',
       'logo_url',
       'favicon_url',
-      'google_analytics_id',
       'google_search_console_verification',
       'bing_verification_code',
     ] as const) {

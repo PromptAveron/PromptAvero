@@ -13,9 +13,6 @@ export function PublicIntegrations({
   settings: PublicSiteSettings
   children: ReactNode
 }) {
-  const analyticsId = settings.google_analytics_id
-  const validAnalyticsId = analyticsId && /^G-[A-Z0-9]+$/i.test(analyticsId) ? analyticsId : undefined
-  const analyticsEnabled = Boolean(validAnalyticsId)
   const productSettings = settings.product_promotion ?? normalizeProductPromotionSettings()
 
   return (
@@ -28,14 +25,6 @@ export function PublicIntegrations({
           src="https://gumroad.com/js/gumroad.js"
           strategy="lazyOnload"
         />
-      ) : null}
-      {analyticsEnabled ? (
-        <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(validAnalyticsId!)}`} strategy="afterInteractive" />
-          <Script id="promptavero-google-analytics" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || []; function gtag(){window.dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(validAnalyticsId)});`}
-          </Script>
-        </>
       ) : null}
     </>
   )

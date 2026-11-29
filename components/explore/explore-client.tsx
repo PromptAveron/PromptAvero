@@ -235,6 +235,7 @@ export function ExploreClient({
       </div>
 
       <div className="mt-6">
+        <h2 className="sr-only">Prompt search results</h2>
         {items.length > 0 ? (
           <>
             <PromptGrid prompts={items} priorityCount={4} />

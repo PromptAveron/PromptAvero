@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Inter_Tight } from 'next/font/google'
+import Script from 'next/script'
 import { SiteChrome } from '@/components/site-chrome'
 import { ThemeProvider } from '@/components/theme-provider'
 import { siteConfig } from '@/data/site-config'
@@ -59,6 +60,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${inter.variable} ${interTight.variable}`}>
       <head>
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NLPC6CKW"
+          strategy="beforeInteractive"
+        />
+        <Script id="promptavero-google-tag-initialization" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`}
+        </Script>
         <script
           dangerouslySetInnerHTML={{
             __html: `window.__name=window.__name||function(target,name){Object.defineProperty(target,'name',{value:name,configurable:true});return target}`,

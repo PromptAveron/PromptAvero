@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, BookOpenText, Lightbulb, Target } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, BookOpenText, Lightbulb, Sparkles, Target } from 'lucide-react'
 import { Breadcrumbs } from '@/components/breadcrumbs'
 import { JsonLd } from '@/components/json-ld'
 import { PromptGrid } from '@/components/prompt-card'
@@ -15,11 +15,7 @@ import { btn } from '@/lib/button-styles'
 import { getPrimaryPublicImage, getPublicContent, getRelatedPublicPrompts, toPublicSummary } from '@/lib/public-content'
 import { tagLabel } from '@/lib/content'
 import { formatDate } from '@/lib/format'
-import {
-  calculateProductPrice,
-  formatProductPrice,
-  normalizeProductPromotionSettings,
-} from '@/lib/product-promotion'
+import { normalizeProductPromotionSettings } from '@/lib/product-promotion'
 import { getPublicSiteSettings } from '@/lib/public-settings'
 import { buildMetadata, categoryPath, promptCanonical, promptJsonLd, promptPath } from '@/lib/seo'
 
@@ -68,7 +64,6 @@ export default async function PromptPage({ params }: { params: Params }) {
   const { slug } = await params
   const [content, publicSettings] = await Promise.all([getPublicContent(), getPublicSiteSettings()])
   const productSettings = publicSettings.product_promotion ?? normalizeProductPromotionSettings()
-  const price = calculateProductPrice(productSettings)
   const prompt = content.prompts.find((item) => item.slug === slug)
   if (!prompt) notFound()
   const category = content.categories.find((item) => item.slug === prompt.categorySlug)
@@ -118,31 +113,39 @@ export default async function PromptPage({ params }: { params: Params }) {
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">{prompt.shortDescription}</p>
 
           <div className="mt-5 flex justify-center">
-            <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-center text-card-foreground shadow-sm sm:p-6">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-text">
-                111 AI Image Prompts Pack
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
-                {price.discountPercentage > 0 ? (
-                  <span className="text-base text-muted-foreground line-through">
-                    {formatProductPrice(price.originalPriceCents)}
-                  </span>
-                ) : null}
-                <span className="text-3xl font-semibold tracking-tight text-foreground">
-                  {formatProductPrice(price.currentPriceCents)}
-                </span>
-                {price.discountPercentage > 0 ? (
-                  <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground">
-                    {price.discountPercentage}% off
-                  </span>
-                ) : null}
-              </div>
-              <div className="mt-4 flex justify-center">
-                <ProductPurchaseLink href={productSettings.gumroadUrl}>
-                  Get 111 Prompts Pack
-                </ProductPurchaseLink>
-              </div>
-            </div>
+            <section
+              aria-labelledby="prompt-pack-heading"
+              className="relative isolate w-full max-w-sm overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-brand-soft via-card to-background p-5 text-foreground shadow-lg sm:p-6"
+            >
+                <div
+                  aria-hidden="true"
+                  className="absolute -right-8 -top-8 size-28 rounded-full bg-primary/15 blur-2xl"
+                />
+                <div className="relative">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-text">
+                      A creative toolkit
+                    </p>
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md">
+                      <Sparkles className="size-5" aria-hidden="true" />
+                    </span>
+                  </div>
+                  <h2 id="prompt-pack-heading" className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
+                    111 AI Image Prompts Pack
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    Explore 111 prompts across 11 creative categories in a convenient digital PDF.
+                  </p>
+                  <ProductPurchaseLink
+                    href={productSettings.gumroadUrl}
+                    aria-label="Get the 111 AI Image Prompts Pack on Gumroad"
+                    className="mt-5 h-12 w-full gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+                  >
+                    Get the Prompt Pack
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
+                  </ProductPurchaseLink>
+                </div>
+            </section>
           </div>
 
           <div className="mt-6">

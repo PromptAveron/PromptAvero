@@ -70,9 +70,13 @@ export default async function PromptPage({ params }: { params: Params }) {
   const category = content.categories.find((item) => item.slug === prompt.categorySlug)
   const related = getRelatedPublicPrompts(content, prompt, 6)
   const canonical = promptCanonical(prompt)
+  const assignedCategory = prompt.assignedCategorySlug
+    ? content.categories.find((item) => item.slug === prompt.assignedCategorySlug)
+    : undefined
 
   const details: { label: string; value: string }[] = [
     { label: 'Category', value: category?.name ?? '' },
+    { label: 'Assigned category', value: assignedCategory?.name ?? '' },
     { label: 'Art style', value: prompt.imageStyle ?? '' },
     { label: 'Intended use case', value: prompt.promptType ?? '' },
     { label: 'Aspect ratio', value: prompt.aspectRatio || 'Not specified' },

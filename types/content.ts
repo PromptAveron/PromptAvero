@@ -34,6 +34,7 @@ export interface Prompt {
   personalizationTips?: string
   expectedResult?: string
   categorySlug: string
+  assignedCategorySlug?: string
   tags: string[]
   images: PromptImage[]
   isFeatured: boolean

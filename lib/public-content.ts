@@ -34,6 +34,17 @@ async function loadPublicContent(): Promise<PublicContent> {
   const categoryById = new Map(visibleCategories.map((category) => [category.id, category]))
   const promptRows = (promptResult.data ?? []).filter((prompt) => categoryById.has(prompt.category_id))
   const promptIds = promptRows.map((prompt) => prompt.id)
+  const assignedCategoryResult = promptIds.length
+    ? await supabase
+        .from('prompts')
+        .select('id,assigned_category_id')
+        .in('id', promptIds)
+    : { data: [], error: null }
+  const assignedCategoryByPrompt = new Map(
+    (!assignedCategoryResult.error ? (assignedCategoryResult.data ?? []) : [])
+      .filter((row) => row.assigned_category_id)
+      .map((row) => [row.id, row.assigned_category_id as string]),
+  )
   const faqResult = promptIds.length
     ? await supabase
         .from('prompts')
@@ -92,6 +103,8 @@ async function loadPublicContent(): Promise<PublicContent> {
     if (primaryIndex > 0) images.unshift(...images.splice(primaryIndex, 1))
     if (!category) return []
     const faqs = faqsByPrompt.get(row.id) ?? []
+    const assignedCategoryId = assignedCategoryByPrompt.get(row.id)
+    const assignedCategory = assignedCategoryId ? categoryById.get(assignedCategoryId) : undefined
     return [{
       id: row.id,
       title: row.title,
@@ -103,6 +116,7 @@ async function loadPublicContent(): Promise<PublicContent> {
       ...(row.expected_result ? { expectedResult: row.expected_result } : {}),
       ...(faqs.length ? { faqs } : {}),
       categorySlug: category.slug,
+      ...(assignedCategory ? { assignedCategorySlug: assignedCategory.slug } : {}),
       tags: row.tags ?? [],
       images: images.length ? images : [{
         src: '/placeholder.svg',
@@ -171,7 +185,9 @@ export function toPublicSummary(prompt: Prompt, categories: Category[]): PromptS
 }
 
 export function getPublicCategoryPrompts(content: PublicContent, slug: string) {
-  return content.prompts.filter((prompt) => prompt.categorySlug === slug)
+  return content.prompts.filter((prompt) =>
+    prompt.categorySlug === slug || prompt.assignedCategorySlug === slug,
+  )
 }
 
 export function getPublicCategoryCount(content: PublicContent, slug: string) {

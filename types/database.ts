@@ -51,6 +51,7 @@ export interface Database {
           expected_result: string | null
           faqs: Json
           category_id: string
+          assigned_category_id: string | null
           tags: string[]
           model_name: string | null
           art_style: string | null
@@ -87,6 +88,7 @@ export interface Database {
           expected_result?: string | null
           faqs?: Json
           category_id: string
+          assigned_category_id?: string | null
           tags?: string[]
           model_name?: string | null
           art_style?: string | null

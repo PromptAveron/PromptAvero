@@ -114,6 +114,7 @@ export function PromptEditor({ prompt, categories, saveAction, saved = false }: 
   saveAction: (formData: FormData) => void | Promise<void>
   saved?: boolean
 }) {
+  const promptCategories = categories.filter((category) => category.type === 'image')
   const initialFaqs = Array.isArray(prompt?.faqs)
     ? prompt.faqs.filter((item): item is { question: string; answer: string } =>
         typeof item === 'object' && item !== null &&
@@ -125,6 +126,7 @@ export function PromptEditor({ prompt, categories, saveAction, saved = false }: 
   const [slug, setSlug] = useState(prompt?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(Boolean(prompt?.slug))
   const [title, setTitle] = useState(prompt?.title ?? '')
+  const [primaryCategoryId, setPrimaryCategoryId] = useState(prompt?.category_id ?? '')
   const [status, setStatus] = useState(prompt?.status === 'published' ? 'published' : 'draft')
   const [dirty, setDirty] = useState(false)
   const [faqs, setFaqs] = useState(initialFaqs)
@@ -164,24 +166,34 @@ export function PromptEditor({ prompt, categories, saveAction, saved = false }: 
       </header>
       <section className="rounded-lg border border-border bg-card p-5 sm:p-6">
         <h2 className="text-sm font-semibold">Basic information</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="block text-xs font-medium text-foreground sm:col-span-2">Title *
+        <div className="mt-5 grid gap-4 sm:grid-cols-6">
+          <label className="block text-xs font-medium text-foreground sm:col-span-6">Title *
             <input name="title" required value={title} onChange={(event) => updateTitle(event.target.value)} className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 text-sm font-normal outline-none focus:border-primary" />
           </label>
-          <label className="block text-xs font-medium text-foreground">URL slug *
-            <input name="slug" required value={slug} onChange={(event) => { setSlugTouched(true); setSlug(event.target.value) }} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 font-mono text-sm font-normal outline-none focus:border-primary" />
-          </label>
-          <label className="block text-xs font-medium text-foreground">Primary category *
-            <select name="category_id" required defaultValue={prompt?.category_id ?? ''} className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 text-sm font-normal">
-              <option value="" disabled>Select a category</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-          </label>
-          <TextField label="Short description *" name="excerpt" rows={2} required defaultValue={prompt?.excerpt} />
-          <Field label="Tags" name="tags" defaultValue={prompt?.tags.join(', ')} hint="Comma-separated, e.g. portrait, editorial" />
-          <div className="sm:col-span-2"><TextField label="Full prompt text *" name="prompt_text" rows={9} required defaultValue={prompt?.prompt_text} /></div>
-          <div className="sm:col-span-2"><TextField label="Generation instructions" name="instructions" defaultValue={prompt?.instructions} /></div>
-          <div className="sm:col-span-2"><TextField label="Personalization tips" name="personalization_tips" defaultValue={prompt?.personalization_tips} /></div>
-          <div className="sm:col-span-2"><TextField label="Expected result" name="expected_result" rows={2} defaultValue={prompt?.expected_result} /></div>
+          <div className="grid gap-4 sm:col-span-6 sm:grid-cols-3">
+            <label className="block text-xs font-medium text-foreground">URL slug *
+              <input name="slug" required value={slug} onChange={(event) => { setSlugTouched(true); setSlug(event.target.value) }} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 font-mono text-sm font-normal outline-none focus:border-primary" />
+            </label>
+            <label className="block text-xs font-medium text-foreground">Primary category *
+              <select name="category_id" required value={primaryCategoryId} onChange={(event) => setPrimaryCategoryId(event.target.value)} className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 text-sm font-normal">
+                <option value="" disabled>Select a category</option>{promptCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+            <label className="block text-xs font-medium text-foreground">Assigned category
+              <select name="assigned_category_id" defaultValue={prompt?.assigned_category_id ?? ''} className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 text-sm font-normal">
+                <option value="">Select a child category</option>
+                {promptCategories
+                  .filter((category) => category.id !== primaryCategoryId)
+                  .map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="sm:col-span-3"><TextField label="Short description *" name="excerpt" rows={2} required defaultValue={prompt?.excerpt} /></div>
+          <div className="sm:col-span-3"><Field label="Tags" name="tags" defaultValue={prompt?.tags.join(', ')} hint="Comma-separated, e.g. portrait, editorial" /></div>
+          <div className="sm:col-span-6"><TextField label="Full prompt text *" name="prompt_text" rows={9} required defaultValue={prompt?.prompt_text} /></div>
+          <div className="sm:col-span-6"><TextField label="Generation instructions" name="instructions" defaultValue={prompt?.instructions} /></div>
+          <div className="sm:col-span-6"><TextField label="Personalization tips" name="personalization_tips" defaultValue={prompt?.personalization_tips} /></div>
+          <div className="sm:col-span-6"><TextField label="Expected result" name="expected_result" rows={2} defaultValue={prompt?.expected_result} /></div>
         </div>
       </section>
       {prompt ? <p className="mt-4 text-[11px] text-muted-foreground">Created {formatDate(prompt.created_at)} · Last updated {formatDate(prompt.updated_at)}</p> : null}

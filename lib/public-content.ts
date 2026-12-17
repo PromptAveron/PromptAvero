@@ -22,7 +22,7 @@ async function loadPublicContent(): Promise<PublicContent> {
       .order('name'),
     supabase
       .from('prompts')
-      .select('id,title,slug,excerpt,prompt_text,instructions,personalization_tips,expected_result,faqs,category_id,tags,is_featured,art_style,use_case,aspect_ratio,resolution,difficulty,language,model_name,like_count,copy_count,seo_title,meta_description,canonical_url,og_title,og_description,og_image_url,indexing_preference,published_at,created_at,updated_at')
+      .select('id,title,slug,excerpt,prompt_text,instructions,personalization_tips,expected_result,category_id,tags,is_featured,art_style,use_case,aspect_ratio,resolution,difficulty,language,model_name,like_count,copy_count,seo_title,meta_description,canonical_url,og_title,og_description,og_image_url,indexing_preference,published_at,created_at,updated_at')
       .eq('status', 'published')
       .is('deleted_at', null)
       .order('published_at', { ascending: false }),
@@ -34,6 +34,24 @@ async function loadPublicContent(): Promise<PublicContent> {
   const categoryById = new Map(visibleCategories.map((category) => [category.id, category]))
   const promptRows = (promptResult.data ?? []).filter((prompt) => categoryById.has(prompt.category_id))
   const promptIds = promptRows.map((prompt) => prompt.id)
+  const faqResult = promptIds.length
+    ? await supabase
+        .from('prompts')
+        .select('id,faqs')
+        .in('id', promptIds)
+    : { data: [], error: null }
+  const faqsByPrompt = new Map<string, Prompt['faqs']>()
+  if (!faqResult.error) {
+    for (const row of faqResult.data ?? []) {
+      if (!Array.isArray(row.faqs)) continue
+      const faqs = row.faqs.filter((item): item is { question: string; answer: string } =>
+        typeof item === 'object' && item !== null &&
+        'question' in item && 'answer' in item &&
+        typeof item.question === 'string' && typeof item.answer === 'string',
+      )
+      if (faqs.length) faqsByPrompt.set(row.id, faqs)
+    }
+  }
   const imageResult = promptIds.length
     ? await supabase
       .from('prompt_images')
@@ -73,13 +91,7 @@ async function loadPublicContent(): Promise<PublicContent> {
     const primaryIndex = images.findIndex((image) => image.isPrimary)
     if (primaryIndex > 0) images.unshift(...images.splice(primaryIndex, 1))
     if (!category) return []
-    const faqs = Array.isArray(row.faqs)
-      ? row.faqs.filter((item): item is { question: string; answer: string } =>
-          typeof item === 'object' && item !== null &&
-          'question' in item && 'answer' in item &&
-          typeof item.question === 'string' && typeof item.answer === 'string',
-        )
-      : []
+    const faqs = faqsByPrompt.get(row.id) ?? []
     return [{
       id: row.id,
       title: row.title,

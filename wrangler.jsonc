@@ -9,39 +9,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "promptavero"
-    }
-  ],
-  "durable_objects": {
-    "bindings": [
-      {
-        "name": "NEXT_CACHE_DO_QUEUE",
-        "class_name": "DOQueueHandler"
-      }
-    ]
-  },
-  "migrations": [
-    {
-      "tag": "v1",
-      "new_sqlite_classes": ["DOQueueHandler"]
-    }
-  ],
-  "kv_namespaces": [
-    {
-      "binding": "NEXT_INC_CACHE_KV",
-      "id": "eae30d29280f41cbb683b2824f043e92"
-    }
-  ],
-  "d1_databases": [
-    {
-      "binding": "NEXT_TAG_CACHE_D1",
-      "database_name": "promptavero-site-tags",
-      "database_id": "d4ef29a7-3df5-4c92-8dec-660487461d84"
-    }
-  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://promptavero.imgprompts.workers.dev",
     "NEXT_PUBLIC_SUPABASE_URL": "https://njxptjvesqdngotwqnwd.supabase.co",

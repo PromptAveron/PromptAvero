@@ -158,13 +158,22 @@ export async function savePromptAction(formData: FormData) {
     throw new Error('Assigned category must be different from the primary category.')
   }
   if (assignedCategoryId) {
-    const { data: assignedCategory, error: assignedCategoryError } = await supabase
-      .from('categories')
-      .select('id,is_published')
-      .eq('id', assignedCategoryId)
-      .single()
-    if (assignedCategoryError || !assignedCategory) {
+    const [assignedCategoryResult, promptColumnResult] = await Promise.all([
+      supabase
+        .from('categories')
+        .select('id,is_published')
+        .eq('id', assignedCategoryId)
+        .single(),
+      supabase
+        .from('prompts')
+        .select('assigned_category_id')
+        .limit(1),
+    ])
+    if (assignedCategoryResult.error || !assignedCategoryResult.data) {
       throw new Error('Could not verify the assigned category.')
+    }
+    if (promptColumnResult.error) {
+      throw new Error('Apply the assigned-category database migration, then save the prompt again.')
     }
   }
   if (status === 'published') {
@@ -205,6 +214,7 @@ export async function savePromptAction(formData: FormData) {
     model_name: optional(formData, 'model_name'),
     art_style: optional(formData, 'art_style'),
     aspect_ratio: optional(formData, 'aspect_ratio'),
+    camera_shot_type: optional(formData, 'camera_shot_type'),
     use_case: optional(formData, 'use_case'),
     seo_title: optional(formData, 'seo_title'),
     meta_description: optional(formData, 'meta_description'),
@@ -225,12 +235,27 @@ export async function savePromptAction(formData: FormData) {
   let result = id
     ? await supabase.from('prompts').update(updateRecord).eq('id', id).select('id').single()
     : await supabase.from('prompts').insert(record).select('id').single()
-  if (result.error && /assigned_category_id/i.test(`${result.error.message} ${result.error.details ?? ''} ${result.error.code ?? ''}`)) {
-    const { assigned_category_id: _assignedCategoryId, ...compatibleUpdateRecord } = updateRecord
-    const compatibleRecord = (({ assigned_category_id: _assignedCategoryId, ...rest }) => rest)(record)
-    result = id
-      ? await supabase.from('prompts').update(compatibleUpdateRecord).eq('id', id).select('id').single()
-      : await supabase.from('prompts').insert(compatibleRecord).select('id').single()
+  if (result.error) {
+    const errorText = `${result.error.message} ${result.error.details ?? ''} ${result.error.code ?? ''}`
+    let compatibleUpdateRecord: Record<string, unknown> = { ...updateRecord }
+    let compatibleRecord: Record<string, unknown> = { ...record }
+    if (/faqs/i.test(errorText)) {
+      delete compatibleUpdateRecord.faqs
+      delete compatibleRecord.faqs
+    }
+    if (/assigned_category_id/i.test(errorText)) {
+      delete compatibleUpdateRecord.assigned_category_id
+      delete compatibleRecord.assigned_category_id
+    }
+    if (/camera_shot_type/i.test(errorText)) {
+      delete compatibleUpdateRecord.camera_shot_type
+      delete compatibleRecord.camera_shot_type
+    }
+    if (/faqs/i.test(errorText) || /assigned_category_id/i.test(errorText) || /camera_shot_type/i.test(errorText)) {
+      result = id
+        ? await supabase.from('prompts').update(compatibleUpdateRecord).eq('id', id).select('id').single()
+        : await supabase.from('prompts').insert(compatibleRecord).select('id').single()
+    }
   }
   if (result.error) {
     if (result.error.code === '23505') throw new Error('That URL slug is already in use.')

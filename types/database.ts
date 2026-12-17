@@ -56,6 +56,7 @@ export interface Database {
           model_name: string | null
           art_style: string | null
           aspect_ratio: string | null
+          camera_shot_type: string | null
           resolution: string | null
           use_case: string | null
           difficulty: string | null
@@ -93,6 +94,7 @@ export interface Database {
           model_name?: string | null
           art_style?: string | null
           aspect_ratio?: string | null
+          camera_shot_type?: string | null
           resolution?: string | null
           use_case?: string | null
           difficulty?: string | null

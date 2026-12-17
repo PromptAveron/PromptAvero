@@ -69,6 +69,21 @@ const USE_CASES = [
   'Personal Art & Inspiration',
 ] as const
 
+const CAMERA_SHOT_TYPES = [
+  'Close-up',
+  'Extreme Close-up',
+  'Medium Shot',
+  'Full Body Shot',
+  'Wide Shot',
+  'Overhead Shot',
+  'Low Angle',
+  'High Angle',
+  'Eye-Level',
+  "Bird's-Eye View",
+  "Worm's-Eye View",
+  'Dutch Angle',
+] as const
+
 function SaveButton() {
   const { pending } = useFormStatus()
   return <button disabled={pending} className="h-9 rounded-md bg-primary px-4 text-xs font-medium text-white hover:bg-primary-hover disabled:opacity-60">{pending ? 'Saving…' : 'Save prompt'}</button>
@@ -225,6 +240,15 @@ export function PromptEditor({ prompt, categories, saveAction, saved = false }: 
                 ? <option value={prompt.aspect_ratio}>{prompt.aspect_ratio} (existing)</option>
                 : null}
               {['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'].map((ratio) => <option key={ratio} value={ratio}>{ratio}</option>)}
+            </select>
+          </label>
+          <label className="block text-xs font-medium text-foreground">Camera &amp; Shot Type
+            <select name="camera_shot_type" defaultValue={prompt?.camera_shot_type ?? ''} className="mt-1.5 h-9 w-full rounded-md border border-border bg-card px-3 text-sm font-normal">
+              <option value="">Select a camera and shot type</option>
+              {prompt?.camera_shot_type && !CAMERA_SHOT_TYPES.includes(prompt.camera_shot_type as (typeof CAMERA_SHOT_TYPES)[number])
+                ? <option value={prompt.camera_shot_type}>{prompt.camera_shot_type} (existing)</option>
+                : null}
+              {CAMERA_SHOT_TYPES.map((shotType) => <option key={shotType} value={shotType}>{shotType}</option>)}
             </select>
           </label>
           <label className="block text-xs font-medium text-foreground">Intended use case

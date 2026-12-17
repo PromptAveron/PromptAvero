@@ -63,6 +63,18 @@ async function loadPublicContent(): Promise<PublicContent> {
       if (faqs.length) faqsByPrompt.set(row.id, faqs)
     }
   }
+  const cameraShotResult = promptIds.length
+    ? await supabase
+        .from('prompts')
+        .select('id,camera_shot_type')
+        .in('id', promptIds)
+    : { data: [], error: null }
+  const cameraShotByPrompt = new Map<string, string>()
+  if (!cameraShotResult.error) {
+    for (const row of cameraShotResult.data ?? []) {
+      if (row.camera_shot_type) cameraShotByPrompt.set(row.id, row.camera_shot_type)
+    }
+  }
   const imageResult = promptIds.length
     ? await supabase
       .from('prompt_images')
@@ -134,6 +146,7 @@ async function loadPublicContent(): Promise<PublicContent> {
       ...(row.art_style ? { imageStyle: row.art_style } : {}),
       ...(row.use_case ? { promptType: row.use_case } : {}),
       ...(row.aspect_ratio ? { aspectRatio: row.aspect_ratio } : {}),
+      ...(cameraShotByPrompt.get(row.id) ? { cameraShotType: cameraShotByPrompt.get(row.id) as string } : {}),
       ...(row.resolution ? { resolution: row.resolution } : {}),
       ...(row.difficulty ? { difficulty: row.difficulty } : {}),
       ...(row.language ? { language: row.language } : {}),

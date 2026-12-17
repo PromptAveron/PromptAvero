@@ -42,6 +42,7 @@ export interface Prompt {
   imageStyle?: string
   promptType?: string
   aspectRatio?: string
+  cameraShotType?: string
   resolution?: string
   difficulty?: string
   language?: string

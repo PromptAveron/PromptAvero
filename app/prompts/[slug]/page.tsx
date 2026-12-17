@@ -80,6 +80,7 @@ export default async function PromptPage({ params }: { params: Params }) {
     { label: 'Art style', value: prompt.imageStyle ?? '' },
     { label: 'Intended use case', value: prompt.promptType ?? '' },
     { label: 'Aspect ratio', value: prompt.aspectRatio || 'Not specified' },
+    { label: 'Camera & Shot Type', value: prompt.cameraShotType ?? '' },
     { label: 'AI Model', value: prompt.aiModel ?? '' },
     ...Object.entries(prompt.generationSettings ?? {}).map(([label, value]) => ({
       label,
